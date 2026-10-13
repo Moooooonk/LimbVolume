@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "measurement_id": "synthetic-box-b",
+  "object_id": "synthetic-box-pair",
+  "recorded_at": "2026-10-10T00:01:00Z",
+  "body_site": "test_object",
+  "side": "not_applicable",
+  "roi": {"id": "box-height-100mm", "axis": "+Y", "lower_mm": 0, "upper_mm": 100},
+  "coordinate_system": {"name": "roi-local", "handedness": "right", "up_axis": "+Y"},
+  "mesh": {"file": "box-b.obj", "unit": "mm", "closed_surface": true},
+  "volume": {"value": 1100, "unit": "mL", "source": "analytic_reference"},
+  "reconstruction": {"method": "analytic_reference"},
+  "provenance": {
+    "data_kind": "synthetic",
+    "generator": "hand-authored-cuboid",
+    "description": "Synthetic cuboid for file exchange tests. Volume is width * height * depth / 1000."
+  },
+  "shape": {"type": "cuboid", "dimensions_mm": [110, 100, 100]}
+}
