@@ -1,0 +1,13 @@
+# Accounts need write access for GitHub to request owner reviews.
+# For shared paths, GitHub accepts an approval from either owner.
+* @Moooooonk @hyunjun1819
+/ios/ @Moooooonk
+/ai/ @Moooooonk
+/schemas/ @Moooooonk
+/web/ @hyunjun1819
+/api/ @hyunjun1819
+/docs/ @Moooooonk @hyunjun1819
+/examples/ @Moooooonk @hyunjun1819
+/tests/ @Moooooonk @hyunjun1819
+/tools/ @Moooooonk @hyunjun1819
+/.github/ @Moooooonk @hyunjun1819
