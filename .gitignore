@@ -26,6 +26,7 @@ build/
 .cache/
 
 # Xcode
+.build/
 DerivedData/
 *.xcuserstate
 xcuserdata/
@@ -36,6 +37,7 @@ xcuserdata/
 /data/
 /private-data/
 /uploads/
+/outputs/
 /weights/
 /checkpoints/
 *.pt
