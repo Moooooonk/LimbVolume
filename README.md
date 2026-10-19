@@ -4,10 +4,9 @@
 
 ## 이번 반영
 
-- 최초 검토 목표일: 2026-10-12
-- 조정된 반영일: 2026-10-13 (박현준 담당분)
-- 담당: 박현준
-- 코드 묶음: 2/20 · 저장소와 공통 규격
+- 검토 목표일: 2026-10-19
+- 담당: 박문기
+- 코드 묶음: 3/20 · 기본 화면과 예제 입력
 
 전체 코드를 미리 구현하고 기능의 의존 순서에 따라 나눠 반영합니다. 날짜는 팀 검토·반영 계획이며, 커밋에는 실제 작업한 시각을 사용합니다.
 
@@ -21,13 +20,18 @@
 | `CONTRIBUTING.md` | 1 |
 | `LICENSE` | 1 |
 | `THIRD_PARTY_NOTICES.md` | 1 |
-| `ai/` | 1 |
+| `ai/` | 4 |
 | `api/` | 1 |
 | `docs/` | 1 |
 | `examples/` | 5 |
 | `ios/` | 1 |
+| `pytest.ini` | 1 |
+| `requirements-ai.txt` | 1 |
+| `requirements-dev.txt` | 1 |
+| `requirements.txt` | 1 |
 | `schemas/` | 1 |
-| `tests/` | 1 |
+| `shared/` | 3 |
+| `tests/` | 3 |
 | `tools/` | 1 |
 | `web/` | 1 |
 
@@ -39,5 +43,7 @@
 python tools/check_examples.py
 python -m unittest discover -s tests -v
 ```
+
+추가 모듈은 `python -m pip install -r requirements-dev.txt`로 설치합니다. 현재 포함된 Python 테스트는 `python -m pytest -q`로 실행할 수 있습니다.
 
 협업은 각자의 기능 브랜치에서 진행하고 상대 리뷰 후 main에 병합합니다. 외부 라이브러리 고지는 `THIRD_PARTY_NOTICES.md`에서 확인합니다.
