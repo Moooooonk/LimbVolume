@@ -36,6 +36,44 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(p.x,40,accuracy:1e-9); XCTAssertEqual(p.y,100,accuracy:1e-9); XCTAssertEqual(p.z,20,accuracy:1e-9)
         XCTAssertEqual(roi.axisX.cross(roi.axisY).dot(roi.axisZ),1,accuracy:1e-9)
     }
+    func testROIParallelReferenceAxesRemainOrthonormal() throws {
+        let axes = [Point3(1,0,0), Point3(0,1,0), Point3(0,0,1), Point3(1,2,3)]
+        for axis in axes {
+            for sign in [-1.0, 1.0] {
+                let y = try (axis * sign).normalized()
+                for scale in [-7.0, 0.001, 3.0] {
+                    let upper = y * 0.3
+                    let roi = try ROIFrame(lower:Point3(0,0,0), upper:upper, referenceX:y * scale)
+                    XCTAssertEqual(roi.lengthMM,300,accuracy:1e-9)
+                    for unit in [roi.axisX,roi.axisY,roi.axisZ] {
+                        XCTAssertTrue(unit.isFinite)
+                        XCTAssertEqual(unit.length,1,accuracy:1e-9)
+                    }
+                    XCTAssertEqual(roi.axisX.dot(roi.axisY),0,accuracy:1e-9)
+                    XCTAssertEqual(roi.axisY.dot(roi.axisZ),0,accuracy:1e-9)
+                    XCTAssertEqual(roi.axisZ.dot(roi.axisX),0,accuracy:1e-9)
+                    XCTAssertEqual(roi.axisX.cross(roi.axisY).dot(roi.axisZ),1,accuracy:1e-9)
+                    let endpoint = roi.localMM(upper)
+                    XCTAssertEqual(endpoint.x,0,accuracy:1e-9)
+                    XCTAssertEqual(endpoint.y,300,accuracy:1e-9)
+                    XCTAssertEqual(endpoint.z,0,accuracy:1e-9)
+                }
+            }
+        }
+    }
+    func testROINonUnitReferencePreservesOrientation() throws {
+        let lower = Point3(1,2,3), upper = Point3(1,2.3,3)
+        let unit = try ROIFrame(lower:lower,upper:upper,referenceX:Point3(1,0,0))
+        let scaled = try ROIFrame(lower:lower,upper:upper,referenceX:Point3(0.001,0,0))
+        XCTAssertEqual(unit.axisX,scaled.axisX)
+        XCTAssertEqual(unit.axisY,scaled.axisY)
+        XCTAssertEqual(unit.axisZ,scaled.axisZ)
+    }
+    func testROIRejectsInvalidReferenceDirections() {
+        for reference in [Point3(0,0,0),Point3(.nan,0,0),Point3(0,.infinity,0)] {
+            XCTAssertThrowsError(try ROIFrame(lower:Point3(0,0,0),upper:Point3(0,0,0.3),referenceX:reference))
+        }
+    }
     func testProfileObservedOverride() throws {
         let model = try JSONMLP.load(data: fixture("demo-model"))
         var radii = Array(repeating: 0.0, count: 256), mask = radii

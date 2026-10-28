@@ -8,8 +8,11 @@ final class DepthScanner: NSObject, ObservableObject, ARSessionDelegate {
     @Published var status = "합성 예제로 흐름을 확인하거나 LiDAR 촬영을 시작해 주세요."
     @Published var pointCount = 0
     @Published var isCapturing = false
-    @Published var boundaryCount = 0
-    @Published var trackingReady = false
+    @Published private(set) var readiness = CaptureReadiness()
+    var boundaryCount: Int { readiness.boundaryCount }
+    var trackingReady: Bool { readiness.trackingReady }
+    var cameraRunning: Bool { readiness.cameraRunning }
+    var canBeginCapture: Bool { readiness.canCapture && roi != nil && !isCapturing }
     @Published var trackingStatus = "카메라 대기"
     @Published var errorMessage: String?
     var radiusEstimateMM = 45.0
@@ -38,17 +41,26 @@ final class DepthScanner: NSObject, ObservableObject, ARSessionDelegate {
         configuration.frameSemantics = [.sceneDepth]
         configuration.planeDetection = [.horizontal, .vertical]
         view.session.run(configuration, options: [.resetTracking, .removeExistingAnchors])
+        readiness.startCamera()
         resetSelection()
+        errorMessage = nil
+        trackingStatus = "추적 안정화 중"
         status = "대상을 고정한 뒤 A·B 경계의 앞면 중앙을 차례로 눌러 주세요."
     }
-    func pause() { isCapturing = false; view?.session.pause() }
+    func pause() {
+        readiness.pause()
+        view?.session.pause()
+        resetSelection()
+        trackingStatus = "카메라 일시정지"
+        status = "카메라 시작을 누른 뒤 A·B 경계를 다시 지정해 주세요."
+    }
     func resetSelection() {
         anchors = []; roi = nil; localPoints = []; occupied = []
-        boundaryCount = 0; pointCount = 0; isCapturing = false
+        readiness.updateBoundaries(0); pointCount = 0; isCapturing = false
         view?.scene.rootNode.childNodes.filter { $0.name == "boundary" }.forEach { $0.removeFromParentNode() }
     }
     func selectBoundary(at screenPoint: CGPoint) {
-        guard anchors.count < 2, let view, let frame = view.session.currentFrame, trackingReady else {
+        guard cameraRunning, anchors.count < 2, let view, let frame = view.session.currentFrame, trackingReady else {
             if !trackingReady { errorMessage = "카메라 추적이 안정된 뒤 경계를 지정해 주세요." }
             return
         }
@@ -67,7 +79,7 @@ final class DepthScanner: NSObject, ObservableObject, ARSessionDelegate {
         // moves the provisional endpoint behind the surface; a broad sweep can refine its centre.
         let center = surface + ray * Float(radiusEstimateMM/1000)
         let p = Point3(Double(center.x),Double(center.y),Double(center.z))
-        anchors.append(p); boundaryCount = anchors.count
+        anchors.append(p); readiness.updateBoundaries(anchors.count)
         let sphere = SCNSphere(radius: 0.008)
         sphere.firstMaterial?.diffuse.contents = anchors.count == 1 ? UIColor.systemBlue : UIColor.systemGreen
         let node = SCNNode(geometry:sphere); node.name = "boundary"; node.simdPosition = surface
@@ -81,7 +93,7 @@ final class DepthScanner: NSObject, ObservableObject, ARSessionDelegate {
         } else { status = "B 경계의 앞면 중앙을 눌러 주세요." }
     }
     func beginCapture() {
-        guard roi != nil, trackingReady else { errorMessage = "A·B 경계를 먼저 지정해 주세요."; return }
+        guard canBeginCapture else { errorMessage = "카메라를 시작하고 추적이 안정된 뒤 A·B 경계를 지정해 주세요."; return }
         localPoints = []; occupied = []; pointCount = 0; lastSample = -Double.infinity
         isCapturing = true; status = "촬영 중 · 대상은 움직이지 않고 카메라를 천천히 이동해 주세요."
     }
@@ -96,14 +108,22 @@ final class DepthScanner: NSObject, ObservableObject, ARSessionDelegate {
         Task { @MainActor [weak self] in self?.consume(frame) }
     }
     nonisolated func session(_ session: ARSession, didFailWithError error: Error) {
-        Task { @MainActor [weak self] in self?.isCapturing = false; self?.errorMessage = error.localizedDescription }
+        Task { @MainActor [weak self] in
+            self?.pause()
+            self?.errorMessage = error.localizedDescription
+        }
     }
     nonisolated func sessionWasInterrupted(_ session: ARSession) {
-        Task { @MainActor [weak self] in self?.isCapturing = false; self?.trackingReady = false; self?.status = "촬영이 중단되었습니다. 카메라를 다시 시작해 주세요." }
+        Task { @MainActor [weak self] in
+            self?.pause()
+            self?.status = "촬영이 중단되었습니다. 카메라를 다시 시작해 주세요."
+        }
     }
     private func consume(_ frame: ARFrame) {
-        if case .normal = frame.camera.trackingState { trackingReady = true; trackingStatus = "추적 정상" }
-        else { trackingReady = false; trackingStatus = "추적 안정화 중" }
+        // Queued delegate frames must not restore capture readiness after a pause.
+        guard cameraRunning else { return }
+        if case .normal = frame.camera.trackingState { readiness.updateTracking(true); trackingStatus = "추적 정상" }
+        else { readiness.updateTracking(false); trackingStatus = "추적 안정화 중" }
         guard isCapturing, trackingReady, let roi, frame.timestamp-lastSample >= 0.12,
               let depth = frame.sceneDepth else { return }
         lastSample = frame.timestamp
