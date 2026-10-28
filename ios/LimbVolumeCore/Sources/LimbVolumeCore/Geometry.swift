@@ -38,8 +38,12 @@ public struct ROIFrame: Sendable {
             throw LimbError.invalid("관심영역 길이는 50~1,500 mm로 지정해 주세요.")
         }
         let y = try span.normalized()
-        var reference = referenceX
-        if abs(reference.dot(y)) > 0.95 { reference = Point3(0, 0, 1) }
+        var reference = try referenceX.normalized()
+        if abs(reference.dot(y)) > 0.95 {
+            // The least-aligned world axis always has a nonzero projection onto the ROI plane.
+            reference = [Point3(1,0,0), Point3(0,1,0), Point3(0,0,1)]
+                .min { abs($0.dot(y)) < abs($1.dot(y)) } ?? Point3(1,0,0)
+        }
         let x = try (reference - y * reference.dot(y)).normalized()
         origin = lower; axisX = x; axisY = y; axisZ = x.cross(y); lengthMM = span.length * 1000
     }

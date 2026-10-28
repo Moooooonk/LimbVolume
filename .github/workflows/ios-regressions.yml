@@ -1,0 +1,21 @@
+name: iOS readiness and ROI regressions
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  swift-core-regressions:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - name: Run fixture-independent camera state and ROI tests
+        run: swift test --filter 'testROI|CaptureReadinessTests'
+        working-directory: ios/LimbVolumeCore
+      - name: Generate iOS project
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then brew install xcodegen; fi
+          xcodegen generate
+        working-directory: ios
+      - name: Build iOS app for simulator without signing
+        run: xcodebuild -project LimbVolume.xcodeproj -scheme LimbVolume -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+        working-directory: ios

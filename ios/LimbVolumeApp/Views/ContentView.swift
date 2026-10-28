@@ -11,7 +11,6 @@ struct ContentView: View {
     @State private var side = "left"
     @State private var initialRadius = 45.0
     @State private var showResult = false
-    @State private var cameraStarted = false
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -20,7 +19,7 @@ struct ContentView: View {
                     Text("수업용 연구 시제품입니다. 합성 형상으로 학습한 모델을 사용하며, 실측 정확도는 별도 검증이 필요합니다.").font(.footnote).foregroundStyle(.secondary)
                     CameraPreview(scanner:scanner).frame(height:300).clipShape(RoundedRectangle(cornerRadius:8))
                         .overlay(alignment:.topLeading) {
-                            Text(cameraStarted ? "\(scanner.trackingStatus) · 경계 \(scanner.boundaryCount)/2" : "후면 LiDAR 촬영")
+                            Text(scanner.cameraRunning ? "\(scanner.trackingStatus) · 경계 \(scanner.boundaryCount)/2" : "후면 LiDAR 촬영")
                                 .font(.caption).padding(8).background(.thinMaterial).padding(8)
                         }
                     Text(scanner.status).font(.callout)
@@ -41,8 +40,8 @@ struct ContentView: View {
                         }
                     }.disabled(scanner.boundaryCount > 0)
                     HStack {
-                        Button(cameraStarted ? "경계 다시 지정" : "카메라 시작") { scanner.radiusEstimateMM = initialRadius; scanner.startCamera(); cameraStarted = DepthScanner.supportsDepth }.buttonStyle(.bordered)
-                        Button("촬영 시작") { scanner.beginCapture() }.buttonStyle(.borderedProminent).disabled(scanner.boundaryCount != 2 || scanner.isCapturing)
+                        Button(scanner.cameraRunning ? "경계 다시 지정" : "카메라 시작") { scanner.radiusEstimateMM = initialRadius; scanner.startCamera() }.buttonStyle(.bordered)
+                        Button("촬영 시작") { scanner.beginCapture() }.buttonStyle(.borderedProminent).disabled(!scanner.canBeginCapture)
                     }
                     Button("촬영 종료 · AI 복원",action:finishScan).buttonStyle(.borderedProminent).disabled(scanner.pointCount < 100 || result.isWorking)
                     Divider()
