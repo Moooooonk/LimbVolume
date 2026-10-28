@@ -1,0 +1,55 @@
+name: LimbVolume
+options:
+  minimumXcodeGenVersion: 2.40.0
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  LimbVolumeCore:
+    path: LimbVolumeCore
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+    CODE_SIGN_STYLE: Automatic
+targets:
+  LimbVolume:
+    type: application
+    platform: iOS
+    sources:
+      - path: LimbVolumeApp
+        excludes: [Resources]
+      - path: LimbVolumeApp/Resources
+        buildPhase: resources
+        type: group
+    dependencies:
+      - package: LimbVolumeCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.limbvolume.course
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_NSCameraUsageDescription: "관심영역의 깊이 데이터를 촬영하여 3차원 형상을 복원합니다."
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait
+  LimbVolumeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: LimbVolumeAppTests
+    dependencies:
+      - target: LimbVolume
+      - package: LimbVolumeCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.limbvolume.course.tests
+schemes:
+  LimbVolume:
+    build:
+      targets:
+        LimbVolume: all
+    run:
+      config: Debug
+    test:
+      targets:
+        - LimbVolumeTests
