@@ -5,8 +5,8 @@
 ## 이번 반영
 
 - 검토 목표일: 2026-11-02
-- 담당: 박문기
-- 코드 묶음: 7/20 · 초기 모델과 기록 조회
+- 담당: 박현준
+- 코드 묶음: 8/20 · 초기 모델과 기록 조회
 
 전체 코드를 미리 구현하고 기능의 의존 순서에 따라 나눠 반영합니다. 날짜는 팀 검토·반영 계획이며, 커밋에는 실제 작업한 시각을 사용합니다.
 
@@ -33,7 +33,7 @@
 | `shared/` | 3 |
 | `tests/` | 4 |
 | `tools/` | 1 |
-| `web/` | 11 |
+| `web/` | 12 |
 
 ## 확인
 
@@ -46,7 +46,15 @@ python -m unittest discover -s tests -v
 
 추가 모듈은 `python -m pip install -r requirements-dev.txt`로 설치합니다. 현재 포함된 Python 테스트는 `python -m pytest -q`로 실행할 수 있습니다.
 
-웹 실행 파일은 `web/`에서 `npm ci` 후 `npm run build`로 생성합니다. API 실행은 `python -m uvicorn api.app:app --host 127.0.0.1 --port 8000`을 사용합니다.
+웹 검사는 `web/`에서 다음 순서로 실행합니다. `npm test`는 숫자·날짜·도메인 표기와 API 오류 메시지에 대한 테스트 4개를 실행하고, `npm run build`는 정적 웹 실행 파일을 생성합니다.
+
+```text
+npm ci
+npm test
+npm run build
+```
+
+API 실행은 `python -m uvicorn api.app:app --host 127.0.0.1 --port 8000`을 사용합니다.
 
 ## 합성자료 학습과 복원 실행
 
