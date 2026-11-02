@@ -31,7 +31,7 @@
 | `requirements.txt` | 1 |
 | `schemas/` | 1 |
 | `shared/` | 3 |
-| `tests/` | 3 |
+| `tests/` | 4 |
 | `tools/` | 1 |
 | `web/` | 11 |
 
@@ -62,6 +62,8 @@ python -m ai.reconstruct --input outputs/synthetic-limb/partial-a.json --output 
 학습 결과는 `ai/artifacts/`에 저장됩니다. `demo-model.json`은 NumPy 추론용 가중치, `training.json`은 학습 조건과 분할 기록, `golden.json`은 추론 결과 대조용 자료입니다. 모델 JSON과 iOS 리소스는 다음 앱 추론 단계에서 함께 반영할 예정입니다.
 
 복원 결과에는 측정 정보 JSON, mm 단위 OBJ 메쉬, 관측 범위 등의 진단 정보가 담긴 QC JSON이 포함됩니다. 이미 결과가 있는 폴더에서는 새 측정 ID 또는 새 출력 경로를 사용합니다. 위 실행 예제는 합성자료를 사용합니다.
+
+`measurement_id`와 `object_id`는 영문·숫자·밑줄·하이픈으로 구성된 1~100자 문자열을 사용합니다. 측정 ID를 생략하면 입력 파일명에서 확장자를 뺀 뒤 `-ai`를 붙이므로, 이 접미사를 포함해 100자 이내여야 합니다. 길이나 형식이 맞지 않으면 결과 파일을 만들기 전에 오류를 반환합니다.
 
 ## iOS 검증 범위
 

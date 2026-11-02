@@ -12,3 +12,7 @@ jobs:
         with: {python-version: '3.12'}
       - run: python tools/check_examples.py
       - run: python -m unittest discover -s tests -v
+      - name: Install Python test dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run Python regressions including reconstruction uploads
+        run: python -m pytest -q

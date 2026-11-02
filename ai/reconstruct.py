@@ -6,12 +6,12 @@ import argparse
 from datetime import datetime, timezone
 import json
 from pathlib import Path
-import re
 import time
 import numpy as np
 
 from ai.geometry import points_to_grid, grid_to_mesh, mesh_volume_ml, write_obj
 from ai.infer import RadialMLP, DEFAULT_MODEL
+from shared.validation import IDENTIFIER
 
 
 def load_scan(path):
@@ -21,8 +21,8 @@ def load_scan(path):
     for key in ("object_id", "roi_id", "body_site", "side", "data_kind", "length_mm", "points_mm"):
         if key not in raw:
             raise ValueError(f"missing scan field: {key}")
-    if not isinstance(raw["object_id"], str) or not re.fullmatch(r"[a-zA-Z0-9_-]+", raw["object_id"]):
-        raise ValueError("object_id must contain only letters, numbers, '_' or '-'")
+    if not isinstance(raw["object_id"], str) or not IDENTIFIER.fullmatch(raw["object_id"]):
+        raise ValueError("object_id must be 1..100 characters using ASCII letters, numbers, '_' or '-'")
     if not isinstance(raw["roi_id"], str) or not raw["roi_id"].strip():
         raise ValueError("roi_id must be a nonempty string")
     if raw["body_site"] not in ("arm", "leg", "test_object"):
@@ -37,9 +37,10 @@ def load_scan(path):
 
 def reconstruct(input_path, output_dir, model_path=DEFAULT_MODEL, measurement_id=None):
     raw, observed, mask = load_scan(input_path)
-    measurement_id = measurement_id or (Path(input_path).stem + "-ai")
-    if not re.fullmatch(r"[a-zA-Z0-9_-]+", measurement_id):
-        raise ValueError("measurement_id must contain only letters, numbers, '_' or '-'")
+    if measurement_id is None:
+        measurement_id = Path(input_path).stem + "-ai"
+    if not isinstance(measurement_id, str) or not IDENTIFIER.fullmatch(measurement_id):
+        raise ValueError("measurement_id must be 1..100 characters using ASCII letters, numbers, '_' or '-'")
     model = RadialMLP(model_path)
     start = time.perf_counter()
     radii = model.predict(observed, mask, raw["length_mm"])
