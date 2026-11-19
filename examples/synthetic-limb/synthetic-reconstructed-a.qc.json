@@ -1,0 +1,12 @@
+{
+  "measurement_id": "synthetic-reconstructed-a",
+  "observed_bins": 125,
+  "total_bins": 256,
+  "observed_fraction": 0.48828125,
+  "inference_and_mesh_ms": 0.7110999431461096,
+  "observations_preserved": true,
+  "warnings": [
+    "Less than half the radial grid is directly observed."
+  ],
+  "clinical_quality_gate": "not_established_for_this_demo"
+}
