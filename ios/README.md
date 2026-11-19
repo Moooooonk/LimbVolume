@@ -19,4 +19,10 @@ open LimbVolume.xcodeproj
 
 `ios/LimbVolumeCore/`에서 `swift test`를 실행합니다. 고정 입력의 특징 벡터, 예측 반경, 체적을 Python 기준값과 비교하고 관측값 유지·경계·단위·폐합 상태를 검사합니다. 앱의 모델 로딩과 합성 예제 재생은 Xcode의 Test 또는 GitHub Actions에서 확인합니다.
 
-모델을 다시 학습한 경우 `ai/artifacts/demo-model.json`과 `golden.json`을 앱의 `Resources/`와 코어 테스트의 `Fixtures/` 양쪽에 복사합니다. 합성 예제를 새로 만들었다면 `examples/synthetic-limb/partial-a.json`도 앱의 `Resources/`에 복사합니다. 파일을 교체한 뒤 Swift 전체 테스트와 앱 테스트를 실행합니다.
+모델이나 합성 예제를 갱신한 뒤 저장소 루트에서 다음 명령을 실행하면 앱과 코어 테스트 리소스를 함께 준비할 수 있습니다.
+
+```text
+python tools/prepare_ios_resources.py
+```
+
+앱의 `Resources/`에는 모델·golden 기준값·부분점군 입력을, 코어 테스트의 `Fixtures/`에는 모델과 golden 기준값을 복사합니다. 리소스를 갱신한 뒤 Swift 전체 테스트와 앱 테스트를 실행합니다. 별도 폴더에서 확인하려면 `--output`으로 앱 리소스 경로를, `--fixtures-output`으로 테스트 리소스 경로를 지정합니다.
