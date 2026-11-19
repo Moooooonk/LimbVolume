@@ -1,3 +1,4 @@
-Generate demo-model.json and golden.json using the public synthetic training code.
-The repository preparation script copies those files plus partial-a.json here.
-The application reports a readable error when a required resource is missing.
+demo-model.json and golden.json are copies of ai/artifacts/ used by the app.
+partial-a.json is the bundled synthetic input from examples/synthetic-limb/.
+After retraining, update these files and the Swift core fixtures together.
+See ios/README.md for the replay and verification steps.

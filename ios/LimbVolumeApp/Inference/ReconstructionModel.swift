@@ -16,7 +16,7 @@ final class ReconstructionModel: ObservableObject {
     private func loadModel() throws -> JSONMLP {
         if let model { return model }
         guard let url = Bundle.main.url(forResource:"demo-model",withExtension:"json") else {
-            throw LimbError.invalid("합성 학습 모델이 포함되지 않았습니다. docs/ios-setup.md의 리소스 준비 절차를 실행해 주세요.")
+            throw LimbError.invalid("합성 학습 모델이 포함되지 않았습니다. ios/README.md의 리소스 준비 절차를 확인해 주세요.")
         }
         let loaded = try JSONMLP.load(data:Data(contentsOf:url)); model = loaded; return loaded
     }

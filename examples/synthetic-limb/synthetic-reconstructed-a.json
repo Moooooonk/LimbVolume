@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "measurement_id": "synthetic-reconstructed-a",
+  "object_id": "synthetic-limb-pair",
+  "recorded_at": "2026-10-10T06:26:09.360540Z",
+  "body_site": "leg",
+  "side": "left",
+  "roi": {
+    "id": "synthetic-leg-roi",
+    "axis": "+Y",
+    "lower_mm": 0,
+    "upper_mm": 221.0134983904117
+  },
+  "coordinate_system": {
+    "name": "roi-local",
+    "handedness": "right",
+    "up_axis": "+Y"
+  },
+  "mesh": {
+    "file": "synthetic-reconstructed-a.obj",
+    "unit": "mm",
+    "closed_surface": true
+  },
+  "volume": {
+    "value": 2235.2141103131376,
+    "unit": "mL",
+    "source": "mesh"
+  },
+  "reconstruction": {
+    "method": "ai",
+    "model": {
+      "name": "radial-mlp",
+      "version": "synthetic-demo-20261012-e146"
+    }
+  },
+  "provenance": {
+    "data_kind": "synthetic",
+    "generator": "LimbVolume radial-mlp demo",
+    "description": "ROI-aligned partial points reconstructed with a synthetic-trained demonstration model."
+  }
+}

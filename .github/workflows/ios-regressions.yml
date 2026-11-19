@@ -1,4 +1,4 @@
-name: iOS readiness and ROI regressions
+name: iOS inference and regressions
 on: [push, pull_request]
 permissions:
   contents: read
@@ -8,8 +8,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: {persist-credentials: false}
-      - name: Run fixture-independent camera state and ROI tests
-        run: swift test --filter 'testROI|CaptureReadinessTests'
+      - name: Run Swift core tests including Python golden parity
+        run: swift test
         working-directory: ios/LimbVolumeCore
       - name: Generate iOS project
         run: |
@@ -18,4 +18,12 @@ jobs:
         working-directory: ios
       - name: Build iOS app for simulator without signing
         run: xcodebuild -project LimbVolume.xcodeproj -scheme LimbVolume -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+        working-directory: ios
+      - name: Select available iPhone simulator
+        id: simulator
+        run: |
+          DEVICE=$(xcrun simctl list devices available --json | python3 -c 'import json, sys; devices = json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime, group in devices.items() if ".iOS-" in runtime for d in group if d["name"].startswith("iPhone")))')
+          echo "device=$DEVICE" >> "$GITHUB_OUTPUT"
+      - name: Test bundled model and synthetic replay in the iOS app
+        run: xcodebuild -project LimbVolume.xcodeproj -scheme LimbVolume -destination 'platform=iOS Simulator,id=${{ steps.simulator.outputs.device }}' CODE_SIGNING_ALLOWED=NO test
         working-directory: ios

@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "measurement_id": "synthetic-complete-b",
+  "object_id": "synthetic-limb-pair",
+  "recorded_at": "2026-10-10T06:26:09.276484Z",
+  "body_site": "leg",
+  "side": "left",
+  "roi": {
+    "id": "synthetic-leg-roi",
+    "axis": "+Y",
+    "lower_mm": 0,
+    "upper_mm": 221.0134983904117
+  },
+  "coordinate_system": {
+    "name": "roi-local",
+    "handedness": "right",
+    "up_axis": "+Y"
+  },
+  "mesh": {
+    "file": "complete-b.obj",
+    "unit": "mm",
+    "closed_surface": true
+  },
+  "volume": {
+    "value": 2444.792233389452,
+    "unit": "mL",
+    "source": "mesh"
+  },
+  "reconstruction": {
+    "method": "analytic_reference"
+  },
+  "provenance": {
+    "data_kind": "synthetic",
+    "generator": "ai.synthetic.complete_shape-v1",
+    "description": "Generated complete radial-grid reference; no human scan or clinical measurement."
+  }
+}
