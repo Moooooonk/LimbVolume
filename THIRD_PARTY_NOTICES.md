@@ -1,10 +1,10 @@
 # 외부 소프트웨어 고지
 
-현재 실행 코드는 Python 표준 라이브러리만 사용합니다. 외부 라이브러리의 소스·바이너리·모델 가중치는 포함되어 있지 않습니다.
+MIT 라이선스는 팀이 작성한 코드에 적용합니다. 외부 소프트웨어에는 각 배포본의 라이선스가 적용됩니다.
 
 ## 도입 시 기록할 항목
 
-제안서에 적은 NumPy·PyTorch 등은 구현 단계에서 사용할 버전을 정한 뒤 아래 형식으로 기록합니다. MIT는 팀이 작성한 코드에 적용하며, 외부 소프트웨어에는 각각의 라이선스가 유지됩니다.
+새 의존성을 추가하면 실제로 사용하는 배포본을 기준으로 아래 항목을 확인합니다.
 
 | 항목 | 기록 내용 |
 | --- | --- |
@@ -18,9 +18,13 @@ NumPy와 PyTorch의 BSD-3-Clause 고지 등은 사용 버전을 정한 뒤 해�
 
 ## CI에서 참조하는 도구
 
-다음 GitHub Actions는 GitHub 실행 환경에서 호출합니다. 이 저장소에는 해당 도구의 소스나 실행 파일이 포함되어 있지 않습니다.
+GitHub Actions와 브라우저 검증에 사용하는 도구입니다.
 
 - [actions/checkout](https://github.com/actions/checkout) `v7` · MIT
 - [actions/setup-python](https://github.com/actions/setup-python) `v7` · MIT
+- [actions/setup-node](https://github.com/actions/setup-node) `v7` · MIT
+- [actions/upload-artifact](https://github.com/actions/upload-artifact) `v7` · MIT
+- [actions/download-artifact](https://github.com/actions/download-artifact) `v8` · MIT
+- [Playwright Test](https://github.com/microsoft/playwright) · Apache-2.0 · 브라우저 통합 테스트
 
-공식 README 확인일: 2026-10-10. 이후 구현에서 버전을 바꾸면 workflow와 이 문서를 함께 갱신합니다.
+공식 README 확인일: 2026-11-23. 이후 구현에서 버전을 바꾸면 workflow와 이 문서를 함께 갱신합니다.
