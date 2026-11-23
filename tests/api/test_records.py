@@ -43,3 +43,59 @@ def test_duplicate_does_not_replace(client):
     assert upload(client).status_code==201
     assert upload(client).status_code==409
     assert len(client.get('/api/records').json())==1
+
+@pytest.mark.parametrize('change',[
+    lambda v:v.update(schema_version='9.0'),
+    lambda v:v.update(measurement_id='../escape'),
+    lambda v:v['mesh'].update(file='../escape.obj'),
+    lambda v:v['mesh'].update(unit='m'),
+    lambda v:v['volume'].update(value=0),
+    lambda v:v['volume'].update(value=1100),
+    lambda v:v['volume'].update(value=float('nan')),
+    lambda v:v['roi'].update(upper_mm=0),
+    lambda v:v['roi'].update(upper_mm=101),
+    lambda v:v.update(recorded_at='yesterday'),
+    lambda v:v.update(extra='unknown'),
+    lambda v:v['shape'].update(dimensions_mm=[1,2,3]),
+])
+def test_bad_metadata_rejected(client,change):
+    value,mesh=pair(); change(value)
+    assert upload(client,value,mesh).status_code==422
+    assert client.get('/api/records').json()==[]
+
+def test_wrong_pair_name(client): assert upload(client,filename='wrong.obj').status_code==422
+
+def test_open_mesh(client):
+    _,mesh=pair()
+    lines=mesh.decode().splitlines()
+    index=next(i for i,line in enumerate(lines) if line.startswith('f '))
+    del lines[index]
+    assert upload(client,mesh='\n'.join(lines).encode()).status_code==422
+
+def test_bad_utf8(client): assert upload(client,mesh=b'\xff\xfe').status_code==422
+
+def test_metadata_size_limit(client):
+    result=client.post('/api/records',files={'metadata':('large.json',b' '* (MAX_JSON+1)), 'mesh':('box-a.obj',pair()[1])})
+    assert result.status_code==413
+
+def test_body_size_limit(client):
+    response=client.post('/api/records',content=b'x'*(MAX_BODY+1),headers={'content-type':'application/octet-stream'})
+    assert response.status_code==413
+
+def test_multipart_body_size_limit(client):
+    response=client.post('/api/records',files={'metadata':('large.json',b'x'*(MAX_BODY+1)), 'mesh':('box-a.obj',pair()[1])})
+    assert response.status_code==413
+
+def test_unknown_record(client): assert client.get('/api/records/missing').status_code==404
+
+def test_compare_different_roi(client):
+    assert upload(client).status_code==201
+    value,mesh=pair('box-b'); value['roi']['id']='other'
+    assert upload(client,value,mesh).status_code==201
+    assert client.get('/api/compare?baseline=synthetic-box-a&current=synthetic-box-b').status_code==422
+
+def test_restart_preserves_records(tmp_path):
+    with TestClient(create_app(tmp_path)) as client:
+        assert upload(client).status_code==201
+    with TestClient(create_app(tmp_path)) as client:
+        assert len(client.get('/api/records').json())==1
