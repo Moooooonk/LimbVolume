@@ -30,6 +30,21 @@ python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
 
 예제는 파일 교환과 계산 연결을 확인하는 합성 상자입니다. 사람의 측정 결과나 정확도 자료로 사용할 수 없습니다. 실측 자료를 이용할 때는 해당 연구의 승인 범위와 보관·접근 조건을 확인해야 합니다. 현재 서버의 기본 사용 범위는 개인 컴퓨터의 로컬 데모입니다.
 
+## 브라우저 통합 테스트
+
+GitHub Actions의 `iOS and web checks`에서 iPhone 시뮬레이터의 앱 테스트를 실행합니다. 앱은 같은 관심영역의 합성 점군 두 건을 복원하고, 저장 버튼이 호출하는 함수로 측정 JSON과 OBJ를 내보냅니다. Chromium에서 두 파일 쌍을 선택해 등록한 뒤 목록·상세 화면과 메쉬를 열고, 비교 화면과 내려받은 CSV의 값을 확인합니다.
+
+로컬에서 재현하려면 같은 합성 예제로 앱이 내보낸 파일을 `a/`와 `b/`에 한 쌍씩 넣습니다. 측정 JSON에서 참조하는 OBJ 파일명을 유지합니다. Python API 의존성을 설치한 상태로 `web/`에서 실행합니다.
+
+```sh
+npm ci
+npm run build
+npx playwright install chromium
+LIMBVOLUME_IOS_EXPORTS=/absolute/path/to/ios-app-exports npm run test:e2e
+```
+
+PowerShell에서는 `$env:LIMBVOLUME_IOS_EXPORTS = 'C:\path\to\ios-app-exports'`를 설정하고 `npm run test:e2e`를 실행합니다. 검증에 사용한 앱 내보내기 파일은 같은 Actions 실행의 `ios-app-exports` 아티팩트에서 받을 수 있습니다.
+
 ## 코드 구성
 
 | 경로 | 역할 |
@@ -40,6 +55,7 @@ python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
 | `src/compare.js` | 공통 비교 규칙과 CSV 형식의 독립 테스트용 함수 |
 | `src/format.js` | 한국어 레이블, 시각·수치 표기 |
 | `tests/` | 같은 ROI 비교·단위·CSV·수치 표기 테스트 |
+| `e2e/` | 앱 내보내기 파일의 브라우저 통합 테스트 |
 | `scripts/build.mjs` | 정적 파일과 three.js 로컬 의존성 복사 |
 
 화면의 체적 비교와 CSV 내려받기는 API 응답을 사용합니다. `compare.js`의 함수는 클라이언트와 서버가 따라야 할 규칙을 독립적으로 확인하는 테스트 대상입니다. 최종 검증 책임은 서버에 있습니다.
