@@ -42,10 +42,12 @@
 
 ```text
 python tools/check_examples.py
+python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
+python -m pytest -q
 ```
 
-추가 모듈은 `python -m pip install -r requirements-dev.txt`로 설치합니다. 현재 포함된 Python 테스트는 `python -m pytest -q`로 실행할 수 있습니다.
+예제 검사는 Python 표준 라이브러리로 실행합니다. 전체 테스트에 필요한 패키지는 `requirements-dev.txt`로 설치합니다.
 
 웹 검사는 `web/`에서 다음 순서로 실행합니다. `npm test`는 숫자·날짜·도메인 표기, API 오류 메시지, 같은 구간 기록 비교·단위·CSV에 대한 테스트 20개를 실행하고, `npm run build`는 정적 웹 실행 파일을 생성합니다.
 
