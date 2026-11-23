@@ -1,0 +1,137 @@
+{
+  "evaluated_at_utc": "2026-11-23T05:45:38.440085Z",
+  "model_version": "synthetic-demo-20261012-e146",
+  "data_kind": "synthetic",
+  "ground_truth": "closed mesh constructed from the generated complete 16x16 radial grid",
+  "model_sha256": "02d424ece622e725ab6251b3edaad8cf7489b4a7e8e44e22a3bbe8be9a8661c8",
+  "training_sha256": "d69663778e7317ad6775326ab7c36fad863ff2ea6fddf99fbd5fea87d0d2e7ad",
+  "seed": 20261012,
+  "coverage_levels_degrees": [
+    90,
+    135,
+    180,
+    225,
+    270
+  ],
+  "evaluation_view_start": 1000,
+  "noise_std_mm": 0.5,
+  "views_per_shape_per_coverage": 3,
+  "split_unit": "original_complete_shape_id",
+  "outlier_exclusion": "none",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "processor": "Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",
+  "python": "3.12.14",
+  "numpy": "2.2.6",
+  "results": [
+    {
+      "coverage_degrees": 90,
+      "method": "mlp",
+      "original_shapes": 100,
+      "partial_scans": 300,
+      "mean_observed_percent": 24.467447916666664,
+      "volume_mape_percent": 11.816570316358147,
+      "missing_mae_mm": 3.905467514264099,
+      "median_inference_and_mesh_ms": 0.5265000509098172,
+      "p95_inference_and_mesh_ms": 0.6031449302099645
+    },
+    {
+      "coverage_degrees": 90,
+      "method": "interpolation",
+      "original_shapes": 100,
+      "partial_scans": 300,
+      "mean_observed_percent": 24.467447916666664,
+      "volume_mape_percent": 4.616933330091216,
+      "missing_mae_mm": 2.5681727357667024,
+      "median_inference_and_mesh_ms": 0.98874990362674,
+      "p95_inference_and_mesh_ms": 1.1205850285477936
+    },
+    {
+      "coverage_degrees": 135,
+      "method": "mlp",
+      "original_shapes": 100,
+      "partial_scans": 300,
+      "mean_observed_percent": 36.73958333333333,
+      "volume_mape_percent": 4.3731277976869105,
+      "missing_mae_mm": 2.090653109646606,
+      "median_inference_and_mesh_ms": 0.5422501126304269,
+      "p95_inference_and_mesh_ms": 0.6187049439176917
+    },
+    {
+      "coverage_degrees": 135,
+      "method": "interpolation",
+      "original_shapes": 100,
+      "partial_scans": 300,
+      "mean_observed_percent": 36.73958333333333,
+      "volume_mape_percent": 1.6021490578867894,
+      "missing_mae_mm": 2.582428454884551,
+      "median_inference_and_mesh_ms": 0.9960001334547997,
+      "p95_inference_and_mesh_ms": 1.1560200597159567
+    },
+    {
+      "coverage_degrees": 180,
+      "method": "mlp",
+      "original_shapes": 100,
+      "partial_scans": 300,
+      "mean_observed_percent": 48.984375,
+      "volume_mape_percent": 1.4162539888447616,
+      "missing_mae_mm": 1.2932183602287644,
+      "median_inference_and_mesh_ms": 0.5321000935509801,
+      "p95_inference_and_mesh_ms": 0.5916150752454996
+    },
+    {
+      "coverage_degrees": 180,
+      "method": "interpolation",
+      "original_shapes": 100,
+      "partial_scans": 300,
+      "mean_observed_percent": 48.984375,
+      "volume_mape_percent": 4.677347010939041,
+      "missing_mae_mm": 2.9742685264462483,
+      "median_inference_and_mesh_ms": 0.9906000923365355,
+      "p95_inference_and_mesh_ms": 1.0785249527543783
+    },
+    {
+      "coverage_degrees": 225,
+      "method": "mlp",
+      "original_shapes": 100,
+      "partial_scans": 300,
+      "mean_observed_percent": 61.255208333333336,
+      "volume_mape_percent": 1.0318963340503047,
+      "missing_mae_mm": 1.1393865391816556,
+      "median_inference_and_mesh_ms": 0.5310499109327793,
+      "p95_inference_and_mesh_ms": 0.5816451157443226
+    },
+    {
+      "coverage_degrees": 225,
+      "method": "interpolation",
+      "original_shapes": 100,
+      "partial_scans": 300,
+      "mean_observed_percent": 61.255208333333336,
+      "volume_mape_percent": 4.644020322784214,
+      "missing_mae_mm": 3.0452708274213456,
+      "median_inference_and_mesh_ms": 0.9963499614968896,
+      "p95_inference_and_mesh_ms": 1.0801799595355988
+    },
+    {
+      "coverage_degrees": 270,
+      "method": "mlp",
+      "original_shapes": 100,
+      "partial_scans": 300,
+      "mean_observed_percent": 73.49088541666666,
+      "volume_mape_percent": 1.0089653327890105,
+      "missing_mae_mm": 1.227769096769848,
+      "median_inference_and_mesh_ms": 0.5423499969765544,
+      "p95_inference_and_mesh_ms": 0.6100849946960807
+    },
+    {
+      "coverage_degrees": 270,
+      "method": "interpolation",
+      "original_shapes": 100,
+      "partial_scans": 300,
+      "mean_observed_percent": 73.49088541666666,
+      "volume_mape_percent": 2.674730891847345,
+      "missing_mae_mm": 2.391957304035425,
+      "median_inference_and_mesh_ms": 1.0038999607786536,
+      "p95_inference_and_mesh_ms": 1.1141149792820215
+    }
+  ]
+}

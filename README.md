@@ -4,9 +4,9 @@
 
 ## 이번 반영
 
-- 검토 목표일: 2026-11-16
-- 담당: 박현준
-- 코드 묶음: 12/20 · 같은 구간 기록 비교·CSV 검증
+- 검토 목표일: 2026-11-23
+- 담당: 박문기
+- 코드 묶음: 13/20 · 관측 범위별 복원 평가
 
 전체 코드를 미리 구현하고 기능의 의존 순서에 따라 나눠 반영합니다. 날짜는 팀 검토·반영 계획이며, 커밋에는 실제 작업한 시각을 사용합니다.
 
@@ -20,9 +20,10 @@
 | `CONTRIBUTING.md` | 1 |
 | `LICENSE` | 1 |
 | `THIRD_PARTY_NOTICES.md` | 1 |
-| `ai/` | 12 |
+| `ai/` | 13 |
 | `api/` | 4 |
 | `docs/` | 1 |
+| `evaluation/` | 3 |
 | `examples/` | 18 |
 | `ios/` | 23 |
 | `pytest.ini` | 1 |
@@ -31,7 +32,7 @@
 | `requirements.txt` | 1 |
 | `schemas/` | 1 |
 | `shared/` | 3 |
-| `tests/` | 7 |
+| `tests/` | 8 |
 | `tools/` | 2 |
 | `web/` | 13 |
 
@@ -41,10 +42,12 @@
 
 ```text
 python tools/check_examples.py
+python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
+python -m pytest -q
 ```
 
-추가 모듈은 `python -m pip install -r requirements-dev.txt`로 설치합니다. 현재 포함된 Python 테스트는 `python -m pytest -q`로 실행할 수 있습니다.
+예제 검사는 Python 표준 라이브러리로 실행합니다. 전체 테스트에 필요한 패키지는 `requirements-dev.txt`로 설치합니다.
 
 웹 검사는 `web/`에서 다음 순서로 실행합니다. `npm test`는 숫자·날짜·도메인 표기, API 오류 메시지, 같은 구간 기록 비교·단위·CSV에 대한 테스트 20개를 실행하고, `npm run build`는 정적 웹 실행 파일을 생성합니다.
 
@@ -80,6 +83,16 @@ python -m ai.reconstruct --input examples/synthetic-limb/partial-a.json --output
 ```
 
 `examples/synthetic-limb/`의 A/B는 같은 합성 형상에서 두께를 바꿔 만든 연동 예제입니다. 원본 형상은 학습 분할에 속하며, 파일 업로드와 기록 비교를 확인하는 데 사용합니다. `golden.json`의 고정 입력은 시험 분할에서 선택한 형상입니다.
+
+## 관측 범위별 복원 평가
+
+시험 분할의 합성 형상 100개에 관측 각도 5종과 각도당 3개 뷰를 적용했습니다. 동일한 부분 관측을 MLP와 선형 보간에 넣고 체적 오차와 미관측 반지름 오차를 비교했습니다. 실험 설정과 결과는 [합성 형상 복원 평가](evaluation/RESULTS.md)에 정리했습니다.
+
+```text
+python -m ai.evaluate --output outputs/recheck-evaluation
+```
+
+복원 평가에는 `requirements-dev.txt`의 NumPy로 충분합니다. 새로 학습한 모델을 평가할 때는 같은 학습에서 나온 `demo-model.json`과 `training.json`을 각각 `--model`과 `--training`에 지정합니다.
 
 ## iOS 검증 범위
 
