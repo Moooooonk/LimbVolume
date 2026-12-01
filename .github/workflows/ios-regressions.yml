@@ -28,8 +28,7 @@ jobs:
         env:
           DEVICE_ID: ${{ steps.simulator.outputs.device }}
         run: |
-          xcrun simctl bootstatus "$DEVICE_ID" -b
-          xcodebuild -project LimbVolume.xcodeproj -scheme LimbVolume -destination "platform=iOS Simulator,id=$DEVICE_ID" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
+          python3 ../tools/test_ios_app.py --device "$DEVICE_ID"
         working-directory: ios
       - name: Collect synthetic exports from the iOS app
         env:

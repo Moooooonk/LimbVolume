@@ -2,19 +2,20 @@
 
 MIT 라이선스는 팀이 작성한 코드에 적용합니다. 외부 소프트웨어에는 각 배포본의 라이선스가 적용됩니다.
 
-## 도입 시 기록할 항목
+## 실행 및 학습 의존성
 
-새 의존성을 추가하면 실제로 사용하는 배포본을 기준으로 아래 항목을 확인합니다.
+| 소프트웨어 | 사용 버전 | 라이선스 | 사용 범위·출처 |
+| --- | --- | --- | --- |
+| NumPy | 2.2.6 | BSD-3-Clause 및 배포물 내 고지 | 수치 연산 · https://github.com/numpy/numpy |
+| PyTorch | 2.8.0 | BSD-3-Clause 및 배포물 내 고지 | 모델 학습 · https://github.com/pytorch/pytorch |
+| Trimesh | 4.6.12 | MIT | 메쉬 교차 검사 · https://github.com/mikedh/trimesh |
+| FastAPI | 0.115.12 | MIT | 웹 API · https://github.com/fastapi/fastapi |
+| three.js | 0.180.0 | MIT | 브라우저 3D 표시 · https://github.com/mrdoob/three.js |
+| Uvicorn | 0.34.2 | BSD-3-Clause | ASGI 서버 · https://github.com/encode/uvicorn |
+| python-multipart | 0.0.20 | Apache-2.0 | 업로드 파싱 · https://github.com/Kludex/python-multipart |
+| jsonschema | 4.23.0 | MIT | JSON 형식 검사 · https://github.com/python-jsonschema/jsonschema |
 
-| 항목 | 기록 내용 |
-| --- | --- |
-| 이름·버전 | 실제 사용한 패키지와 버전 |
-| 출처 | 공식 저장소 또는 배포 페이지 |
-| 사용 범위 | 호출만 하는지, 소스·바이너리를 함께 배포하는지 |
-| 라이선스 | 해당 버전의 LICENSE 원문 기준 |
-| 고지 | 원저작권 표시, 라이선스 전문, 추가 NOTICE |
-
-NumPy와 PyTorch의 BSD-3-Clause 고지 등은 사용 버전을 정한 뒤 해당 배포물의 LICENSE에서 가져옵니다. 배포에 포함되는 의존성과 모델에는 추가 조건이 있는지도 확인합니다.
+웹 빌드는 three.js와 해당 LICENSE를 정적 파일에 함께 복사합니다. Python 의존성 버전은 저장소 루트의 requirements 파일에서 확인할 수 있습니다.
 
 ## CI에서 참조하는 도구
 
