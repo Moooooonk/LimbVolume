@@ -2,39 +2,13 @@
 
 림프부종 경과 관찰을 위한 부분 스캔·AI 형상 복원·체적 기록 비교 수업 프로젝트입니다.
 
-## 이번 반영
+## 실행 안내
 
-- 검토 목표일: 2026-11-23
-- 담당: 박현준
-- 코드 묶음: 14/20 · 복원 평가와 통합 검증
-
-전체 코드를 미리 구현하고 기능의 의존 순서에 따라 나눠 반영합니다. 날짜는 팀 검토·반영 계획이며, 커밋에는 실제 작업한 시각을 사용합니다.
-
-## 현재 들어 있는 파일
-
-| 위치 | 파일 수 |
-|---|---:|
-| `.gitattributes` | 1 |
-| `.github/` | 4 |
-| `.gitignore` | 1 |
-| `CONTRIBUTING.md` | 1 |
-| `LICENSE` | 1 |
-| `THIRD_PARTY_NOTICES.md` | 1 |
-| `ai/` | 13 |
-| `api/` | 4 |
-| `docs/` | 1 |
-| `evaluation/` | 3 |
-| `examples/` | 18 |
-| `ios/` | 23 |
-| `pytest.ini` | 1 |
-| `requirements-ai.txt` | 1 |
-| `requirements-dev.txt` | 1 |
-| `requirements.txt` | 1 |
-| `schemas/` | 1 |
-| `shared/` | 3 |
-| `tests/` | 8 |
-| `tools/` | 2 |
-| `web/` | 15 |
+- [iOS 실행과 촬영](docs/ios-setup.md) · 앱 설치, 합성 예제 재생, 경계 설정과 결과 파일 준비
+- [AI 복원](ai/README.md) · 관측 반지름 인코딩, 미관측 구간 추론, 메쉬 체적 계산
+- [웹 기록 조회](web/README.md) · 파일 업로드, 두 기록 비교, CSV 내려받기
+- [합성 형상 복원 평가](evaluation/RESULTS.md) · 관측 각도에 따른 보간·MLP 비교
+- [실행·검증 기록](docs/verification.md) · 실행 환경, 기준값, 적용 범위
 
 ## 확인
 
@@ -57,7 +31,9 @@ npm test
 npm run build
 ```
 
-API 실행은 `python -m uvicorn api.app:app --host 127.0.0.1 --port 8000`을 사용합니다.
+API 실행은 `python -m uvicorn api.app:app --host 127.0.0.1 --port 8000`을 사용합니다. 웹 빌드가 끝나면 브라우저에서 `http://127.0.0.1:8000`을 엽니다.
+
+합성 예제 파일·모델을 점검하려면 `python tools/self_check.py`를 실행합니다. 서버가 실행 중인 상태에서 별도 터미널로 `python tools/demo_pipeline.py`를 실행하면 합성 부분 스캔 두 건을 복원하고 측정 JSON·OBJ를 API에 등록합니다. 실행별 `outputs/demo-…/` 폴더에서 비교 결과 JSON과 CSV를 확인할 수 있습니다.
 
 GitHub Actions에서도 웹 단위 테스트와 빌드를 실행합니다. 브라우저 통합 테스트는 iPhone 시뮬레이터에서 앱이 내보낸 JSON·OBJ 두 쌍을 Chromium에서 업로드하고, 기록·메쉬 조회부터 체적 비교와 CSV 다운로드까지 확인합니다. [웹 검증 방법](web/README.md#브라우저-통합-테스트)
 
@@ -65,14 +41,14 @@ GitHub Actions에서도 웹 단위 테스트와 빌드를 실행합니다. 브�
 
 ```text
 python -m pip install -r requirements-ai.txt
-python -m ai.train
+python -m ai.train --output outputs/retrained-model
 python -m ai.make_examples --output outputs/synthetic-limb
 python -m ai.reconstruct --input outputs/synthetic-limb/partial-a.json --output outputs/reconstructed --measurement-id demo-a
 ```
 
 학습은 원본 합성 형상 1,000개를 학습 750개·검증 150개·시험 100개로 나눈 뒤, 각 형상에서 부분 관측 3개를 생성합니다. 같은 원본에서 만든 관측은 같은 분할에 속합니다. 기본 학습 횟수는 180 epoch이며, 검증 손실이 가장 낮은 모델을 선택합니다.
 
-학습 결과는 `ai/artifacts/`에 저장됩니다. `demo-model.json`은 NumPy·Swift 공통 추론용 가중치, `training.json`은 학습 조건과 분할 기록, `golden.json`은 추론 결과 대조용 자료입니다. 이번 묶음에 합성자료로 학습한 모델과 iOS 리소스를 포함했습니다. 다시 학습할 때는 `--output outputs/retrained-model`로 출력 경로를 지정하면 새 실행 결과를 보관할 수 있습니다.
+위 명령은 학습 결과를 `outputs/retrained-model/`에 저장합니다. 저장소에 포함된 모델은 `ai/artifacts/`에서 확인할 수 있습니다. `demo-model.json`은 NumPy·Swift 공통 추론용 가중치, `training.json`은 학습 조건과 분할 기록, `golden.json`은 추론 결과 대조용 자료입니다. 이번 묶음에 합성자료로 학습한 모델과 iOS 리소스를 포함했습니다. 다시 학습할 때는 `--output outputs/retrained-model`로 출력 경로를 지정하면 새 실행 결과를 보관할 수 있습니다.
 
 복원 결과에는 측정 정보 JSON, mm 단위 OBJ 메쉬, 관측 범위 등의 진단 정보가 담긴 QC JSON이 포함됩니다. 이미 결과가 있는 폴더에서는 새 측정 ID 또는 새 출력 경로를 사용합니다. 위 실행 예제는 합성자료를 사용합니다.
 
