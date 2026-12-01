@@ -4,9 +4,9 @@
 
 ## 이번 반영
 
-- 검토 목표일: 2026-11-23
-- 담당: 박현준
-- 코드 묶음: 14/20 · 복원 평가와 통합 검증
+- 검토 목표일: 2026-12-01
+- 담당: 박문기
+- 코드 묶음: 15/20 · iOS·AI 실행 안내와 합성 예제 시연
 
 전체 코드를 미리 구현하고 기능의 의존 순서에 따라 나눠 반영합니다. 날짜는 팀 검토·반영 계획이며, 커밋에는 실제 작업한 시각을 사용합니다.
 
@@ -22,7 +22,7 @@
 | `THIRD_PARTY_NOTICES.md` | 1 |
 | `ai/` | 13 |
 | `api/` | 4 |
-| `docs/` | 1 |
+| `docs/` | 2 |
 | `evaluation/` | 3 |
 | `examples/` | 18 |
 | `ios/` | 23 |
@@ -33,7 +33,7 @@
 | `schemas/` | 1 |
 | `shared/` | 3 |
 | `tests/` | 8 |
-| `tools/` | 2 |
+| `tools/` | 4 |
 | `web/` | 15 |
 
 ## 확인
@@ -57,7 +57,11 @@ npm test
 npm run build
 ```
 
-API 실행은 `python -m uvicorn api.app:app --host 127.0.0.1 --port 8000`을 사용합니다.
+모델과 예제 파일은 `python tools/self_check.py`로 점검합니다. 합성 스캔 두 건을 복원해 체적 차이까지 확인하려면 다음 순서로 실행합니다.
+
+1. 저장소 루트에서 `python -m uvicorn api.app:app --host 127.0.0.1 --port 8000`으로 API 서버를 실행합니다.
+2. 다른 터미널에서 같은 Python 환경으로 `python tools/demo_pipeline.py`를 실행합니다.
+3. 출력된 폴더에서 각 스캔의 측정 JSON과 OBJ, 두 기록의 비교 결과(`comparison.json`, `comparison.csv`)를 확인합니다.
 
 GitHub Actions에서도 웹 단위 테스트와 빌드를 실행합니다. 브라우저 통합 테스트는 iPhone 시뮬레이터에서 앱이 내보낸 JSON·OBJ 두 쌍을 Chromium에서 업로드하고, 기록·메쉬 조회부터 체적 비교와 CSV 다운로드까지 확인합니다. [웹 검증 방법](web/README.md#브라우저-통합-테스트)
 
@@ -98,7 +102,7 @@ python -m ai.evaluate --output outputs/recheck-evaluation
 
 ## iOS 검증 범위
 
-iOS 실행에는 macOS·Xcode가 필요하며, 깊이 촬영은 LiDAR 지원 기기에서 실행합니다. 앱에 포함된 합성 예제는 시뮬레이터에서도 재생할 수 있습니다. 실행 방법은 `ios/README.md`에 정리했습니다.
+iOS 실행에는 macOS·Xcode가 필요하며, 깊이 촬영은 LiDAR 지원 기기에서 실행합니다. 앱에 포함된 합성 예제는 시뮬레이터에서도 재생할 수 있습니다. 모델 리소스 준비, 빌드, 촬영 순서는 [iOS 실행과 검증](docs/ios-setup.md)에 정리했습니다.
 
 GitHub Actions는 Swift 전체 테스트와 iOS 시뮬레이터 빌드를 실행합니다. `golden.json`의 반경과 체적을 Swift 출력과 비교하고, 실제 관측값 유지와 폐곡면 생성도 확인합니다. 앱 테스트에서는 번들 모델로 합성 점군을 복원하고 앱 내보내기 기능으로 측정 파일을 생성합니다. 실기기 촬영·복원·공유는 기기에서 추가 확인할 예정입니다.
 
