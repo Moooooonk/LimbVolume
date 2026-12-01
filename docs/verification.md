@@ -22,7 +22,7 @@
 | --- | --- | --- |
 | Windows · 12월 1일 | `python tools/self_check.py` | 측정 JSON·OBJ 6쌍과 16×16 반지름 출력 확인 |
 | Windows · 12월 1일 | `python -m unittest discover -s tests -v` | 데이터 계약 테스트 16개 통과 |
-| Windows · 12월 1일 | `python -m pytest -q` | 87개 통과. 이 환경에서 PyTorch DLL 로딩이 실패해 두 추론 구현을 비교하는 선택 테스트 1개 생략 |
+| Windows · 12월 1일 | `python -m pytest -q` | PyTorch 2.8.0+cpu를 설치한 환경에서 88개 통과. 독립 PyTorch 순전파와 NumPy 추론 결과 대조 포함 |
 | Actions · 11월 23일 병합 후 | macOS·Xcode 및 Ubuntu·Chromium | Swift 코어 15개, 앱 호스트 3개, 웹 단위 20개, 앱 내보내기 브라우저 통합 1개 통과 |
 
 LiDAR 기기에서 확인할 항목은 A·B 경계 선택, 자세 변화에 따른 관측점 분포, 카메라 권한과 중단 후 복귀, iOS 공유 시트를 통한 파일 전달이다. 인체의 체적 측정 정확도와 반복성 평가는 실측 기준값이 있는 자료가 필요하다. [실기기 점검 순서](ios-setup.md#실기기-확인-항목)
