@@ -5,8 +5,8 @@
 ## 이번 반영
 
 - 검토일: 2026-12-02
-- 담당: 박문기
-- 코드 묶음: 19/20 · 앱·AI 실행과 합성 복원 평가 정리
+- 담당: 박현준
+- 코드 묶음: 20/20 · 웹·CI·기여·릴리스 정리
 
 전체 코드를 미리 구현하고 기능의 의존 순서에 따라 나눠 반영합니다. 날짜는 팀 검토·반영 계획이며, 커밋에는 실제 작업한 시각을 사용합니다.
 
@@ -24,7 +24,7 @@
 | `ai/` | 13 |
 | `api/` | 4 |
 | `deploy/` | 2 |
-| `docs/` | 5 |
+| `docs/` | 7 |
 | `evaluation/` | 3 |
 | `examples/` | 18 |
 | `ios/` | 23 |
@@ -40,7 +40,7 @@
 
 ## 확인
 
-처음 실행할 때는 [빠른 시작](docs/quickstart.md)을 참고하세요. 업로드, 비교, 오류 응답은 [API 안내](api/README.md)에 정리했습니다.
+처음 실행할 때는 [빠른 시작](docs/quickstart.md)을 참고하세요. 기록 등록·조회·비교는 [웹 사용 안내](web/README.md), API 경로와 오류 응답은 [API 안내](api/README.md)를 참고하세요.
 
 iPhone 시뮬레이터에서 내보낸 합성 스캔 두 건으로 시연하려면 [앱 내보내기와 체적 비교](docs/verification.md)를 참고하세요. 사용한 파일을 받는 방법과 브라우저·CSV에서 확인한 값을 함께 정리했습니다.
 
@@ -53,6 +53,7 @@ python tools/check_examples.py
 python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
 python -m pytest -q
+python tools/self_check.py
 ```
 
 예제 검사는 Python 표준 라이브러리로 실행합니다. 전체 테스트에 필요한 패키지는 `requirements-dev.txt`로 설치합니다.
@@ -71,7 +72,7 @@ npm run build
 2. 다른 터미널에서 같은 Python 환경으로 `python tools/demo_pipeline.py`를 실행합니다.
 3. 출력된 폴더에서 각 스캔의 측정 JSON과 OBJ, 두 기록의 비교 결과(`comparison.json`, `comparison.csv`)를 확인합니다.
 
-GitHub Actions에서도 웹 단위 테스트와 빌드를 실행합니다. 브라우저 통합 테스트는 iPhone 시뮬레이터에서 앱이 내보낸 JSON·OBJ 두 쌍을 Chromium에서 업로드하고, 기록·메쉬 조회부터 체적 비교와 CSV 다운로드까지 확인합니다. [웹 검증 방법](web/README.md#브라우저-통합-테스트)
+GitHub Actions에서도 웹 단위 테스트와 빌드를 실행합니다. 브라우저 통합 테스트는 iPhone 시뮬레이터에서 앱이 내보낸 JSON·OBJ 두 쌍을 Chromium에서 업로드하고, 기록·메쉬 조회부터 체적 비교와 CSV 다운로드까지 확인합니다. [웹 검증 방법](web/README.md#브라우저-통합-테스트) · [CI 검사와 실행 조건](docs/ci.md)
 
 ## 합성자료 학습과 복원 실행
 
@@ -116,4 +117,4 @@ XcodeGen과 iPhone 시뮬레이터를 준비한 Mac에서는 저장소 루트에
 
 GitHub Actions는 Swift 전체 테스트와 iOS 시뮬레이터 빌드를 실행합니다. `golden.json`의 반경과 체적을 Swift 출력과 비교하고, 실제 관측값 유지와 폐곡면 생성도 확인합니다. 앱 테스트에서는 번들 모델로 합성 점군을 복원하고 앱 내보내기 기능으로 측정 파일을 생성합니다. 실기기 촬영·복원·공유는 기기에서 추가 확인할 예정입니다.
 
-협업은 각자의 기능 브랜치에서 진행하고 상대 리뷰 후 main에 병합합니다. 외부 라이브러리 고지는 `THIRD_PARTY_NOTICES.md`에서 확인합니다.
+협업은 [기여 안내](CONTRIBUTING.md)를 따릅니다. 최종 PR이 병합되면 [릴리스 절차](docs/release.md)에 따라 검증 결과와 태그를 최종 `main` 커밋에 맞춥니다. 외부 라이브러리는 [외부 소프트웨어 고지](THIRD_PARTY_NOTICES.md)를 확인하세요.

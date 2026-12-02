@@ -16,3 +16,5 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: Run Python regressions including reconstruction uploads
         run: python -m pytest -q
+      - name: Check the bundled measurement pairs and inference model
+        run: python tools/self_check.py

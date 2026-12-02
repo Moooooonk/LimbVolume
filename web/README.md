@@ -4,9 +4,10 @@ iOS에서 내보낸 측정 JSON과 OBJ를 함께 저장하고, 복원 형상과 
 
 ## 설치와 실행
 
-Node.js 20 이상과 Python API 환경을 준비한 뒤 저장소 루트에서 실행합니다.
+Python 3.12 환경과 Node.js 20 이상을 준비합니다. CI와 Docker 빌드는 Node.js 24를 사용합니다. 가상환경 설정은 [빠른 시작](../docs/quickstart.md)을 참고하세요. 저장소 루트에서 실행합니다.
 
 ```sh
+python -m pip install -r requirements.txt
 cd web
 npm ci
 npm test
@@ -15,7 +16,7 @@ cd ..
 python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
 ```
 
-브라우저에서 `http://127.0.0.1:8000`을 엽니다. API와 정적 화면을 같은 서버에서 제공하므로 웹 개발 서버를 따로 실행할 필요가 없습니다. 빌드 후에는 three.js 파일이 `dist/vendor/three/`에 포함되어 외부 CDN 연결 없이 사용할 수 있습니다. 처음 설치할 때는 npm 레지스트리 연결이 필요합니다.
+브라우저에서 `http://127.0.0.1:8000`을 엽니다. API와 정적 화면을 같은 서버에서 제공하므로 웹 개발 서버를 따로 실행할 필요가 없습니다. 빌드 후에는 three.js 파일이 `dist/vendor/three/`에 포함되어 외부 CDN 연결 없이 사용할 수 있습니다. 처음 설치할 때는 npm 레지스트리 연결이 필요합니다. 컨테이너로 실행하려면 [Docker 실행 안내](../docs/deployment.md)를 참고하세요.
 
 ## 확인 순서
 
@@ -26,7 +27,7 @@ python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
 5. `CSV 내려받기`로 서버에서 생성한 비교 결과를 저장합니다.
 6. 앱에서 내보낸 JSON과 OBJ가 있으면 `기록 추가`에서 같은 측정의 두 파일을 선택합니다.
 
-이미 저장된 예제는 중복 저장 응답(409)을 확인하고 기존 기록을 그대로 조회합니다. 일반 업로드의 중복 ID는 새 기록으로 덮어쓰지 않고 오류를 표시합니다.
+이미 저장된 예제를 다시 불러오면 기존 기록을 조회합니다. 일반 업로드에서 중복 ID를 사용하면 서버가 409를 반환하고 기존 파일을 보존합니다. 같은 저장 위치에서 서버를 재시작하면 목록과 비교 화면에서 기록을 다시 열 수 있습니다. 파일 규격과 오류 응답은 [API 안내](../api/README.md)에 정리돼 있습니다.
 
 예제는 파일 교환과 계산 연결을 확인하는 합성 상자입니다. 사람의 측정 결과나 정확도 자료로 사용할 수 없습니다. 실측 자료를 이용할 때는 해당 연구의 승인 범위와 보관·접근 조건을 확인해야 합니다. 현재 서버의 기본 사용 범위는 개인 컴퓨터의 로컬 데모입니다.
 
@@ -43,7 +44,7 @@ npx playwright install chromium
 LIMBVOLUME_IOS_EXPORTS=/absolute/path/to/ios-app-exports npm run test:e2e
 ```
 
-PowerShell에서는 `$env:LIMBVOLUME_IOS_EXPORTS = 'C:\path\to\ios-app-exports'`를 설정하고 `npm run test:e2e`를 실행합니다. 검증에 사용한 앱 내보내기 파일은 같은 Actions 실행의 `ios-app-exports` 아티팩트에서 받을 수 있습니다.
+PowerShell에서는 `$env:LIMBVOLUME_IOS_EXPORTS = 'C:\path\to\ios-app-exports'`를 설정하고 `npm run test:e2e`를 실행합니다. 앱 테스트가 생성한 `ios-app-exports`는 해당 Actions 실행에서 7일 동안 받을 수 있습니다. 검증 기록을 볼 때는 실행의 커밋과 아티팩트 출처를 함께 확인하세요. [CI 검사와 실행 조건](../docs/ci.md) · [시연에서 확인한 비교값](../docs/verification.md)
 
 ## 코드 구성
 
