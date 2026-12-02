@@ -1,0 +1,116 @@
+name: Docker deployment checks
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/docker-compose.yml'
+      - '.dockerignore'
+      - 'deploy/**'
+      - 'api/**'
+      - 'examples/**'
+      - 'requirements.txt'
+      - 'schemas/**'
+      - 'shared/**'
+      - 'web/**'
+permissions:
+  contents: read
+jobs:
+  docker-persistence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      COMPOSE_PROJECT_NAME: limbvolume-ci
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - name: Build and start the Compose image
+        run: |
+          docker compose -f deploy/compose.yaml build
+          docker compose -f deploy/compose.yaml up -d
+      - name: Verify records, comparison and CSV after restart and recreation
+        run: |
+          set -euo pipefail
+          compose() { docker compose -f deploy/compose.yaml "$@"; }
+          request() { curl --fail --silent --show-error "$@"; }
+          wait_for_api() {
+            request --retry 20 --retry-all-errors --retry-delay 1 --connect-timeout 1 --max-time 3 \
+              http://127.0.0.1:8000/api/health | jq -e '.status == "ok"' > /dev/null
+          }
+
+          base=http://127.0.0.1:8000
+          comparison='baseline=synthetic-box-a&current=synthetic-box-b'
+          artifacts=$(mktemp -d)
+          fixture=examples/synthetic-box
+          wait_for_api
+          test "$(compose exec -T limbvolume id -u)" -ne 0
+          request "$base/" -o "$artifacts/index.html"
+          grep -Fq 'LimbVolume' "$artifacts/index.html"
+          request "$base/build-info.json" | jq -e '.three == "0.180.0"' > /dev/null
+
+          for sample in a b; do
+            id="synthetic-box-$sample"
+            status=$(request -o "$artifacts/$id-upload.json" -w '%{http_code}' \
+              -F "metadata=@$fixture/box-$sample.json" -F "mesh=@$fixture/box-$sample.obj" "$base/api/records")
+            test "$status" = '201'
+            jq -e --arg id "$id" '.measurement_id == $id' "$artifacts/$id-upload.json" > /dev/null
+          done
+
+          snapshot() {
+            local destination=$1
+            mkdir -p "$destination"
+            request "$base/api/records" -o "$destination/records.json"
+            jq -e '(map(.measurement_id) | sort) == ["synthetic-box-a", "synthetic-box-b"]' \
+              "$destination/records.json" > /dev/null
+            local sample id
+            for sample in a b; do
+              id="synthetic-box-$sample"
+              request "$base/api/records/$id" -o "$destination/$id.json"
+              cmp "$artifacts/$id-upload.json" "$destination/$id.json"
+              request "$base/api/records/$id/mesh" -o "$destination/$id.obj"
+              cmp "$fixture/box-$sample.obj" "$destination/$id.obj"
+            done
+            request "$base/api/compare?$comparison" -o "$destination/comparison.json"
+            jq -e '.baseline_id == "synthetic-box-a" and .current_id == "synthetic-box-b" and
+              .baseline_ml == 1000 and .current_ml == 1100 and .delta_ml == 100 and .percent_change == 10' \
+              "$destination/comparison.json" > /dev/null
+            request -D "$destination/csv.headers" "$base/api/compare.csv?$comparison" -o "$destination/comparison.csv"
+            grep -Fiq 'content-disposition: attachment; filename="limbvolume-comparison.csv"' "$destination/csv.headers"
+            python - "$destination" <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+          import sys
+
+          folder = Path(sys.argv[1])
+          data = (folder / 'comparison.csv').read_bytes()
+          assert data.startswith(b'\xef\xbb\xbf')
+          with (folder / 'comparison.csv').open(encoding='utf-8-sig', newline='') as file:
+              [row] = list(csv.DictReader(file))
+          comparison = json.loads((folder / 'comparison.json').read_text())
+          assert row.keys() == comparison.keys()
+          for key, value in comparison.items():
+              assert (float(row[key]) if isinstance(value, (int, float)) else row[key]) == value
+          PY
+            rm "$destination/csv.headers"
+          }
+
+          snapshot "$artifacts/before"
+          compose restart limbvolume
+          wait_for_api
+          snapshot "$artifacts/restarted"
+          diff -r "$artifacts/before" "$artifacts/restarted"
+          echo 'Restart preserved list, details, OBJ, comparison JSON and CSV.'
+
+          previous=$(compose ps -q limbvolume)
+          compose down
+          compose up -d --no-build
+          wait_for_api
+          test "$previous" != "$(compose ps -q limbvolume)"
+          snapshot "$artifacts/recreated"
+          diff -r "$artifacts/before" "$artifacts/recreated"
+          echo 'Recreated container preserved both records and 1000 → 1100 mL, +100 mL (+10%) in comparison JSON and CSV.'
+      - name: Show Compose logs on failure
+        if: failure()
+        run: docker compose -f deploy/compose.yaml logs --no-color
+      - name: Remove CI containers and test volume
+        if: always()
+        run: docker compose -f deploy/compose.yaml down -v
