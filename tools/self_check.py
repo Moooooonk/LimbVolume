@@ -11,14 +11,23 @@ from ai.reconstruct import load_scan
 from shared.validation import validate_pair
 
 
+REQUIRED_RECORDS = (
+    "synthetic-box/box-a.json",
+    "synthetic-box/box-b.json",
+    "synthetic-limb/complete-a.json",
+    "synthetic-limb/complete-b.json",
+    "synthetic-limb/synthetic-reconstructed-a.json",
+    "synthetic-limb/synthetic-reconstructed-b.json",
+)
+
+
 def main():
     examples = ROOT / "examples"
-    meshes = sorted(examples.rglob("*.obj"))
-    if not meshes:
-        raise ValueError("No OBJ examples found")
-    for mesh in meshes:
-        record = mesh.with_suffix(".json")
+    records = {examples / name for name in REQUIRED_RECORDS}
+    records.update(mesh.with_suffix(".json") for mesh in examples.rglob("*.obj"))
+    for record in sorted(records):
         metadata = json.loads(record.read_text(encoding="utf-8"))
+        mesh = record.with_suffix(".obj")
         validate_pair(metadata, mesh.read_text(encoding="utf-8"), mesh.name)
         print("PAIR OK", record.relative_to(ROOT))
 
@@ -26,7 +35,7 @@ def main():
     radii = RadialMLP().predict(observed, mask, scan["length_mm"])
     if radii.shape != (16, 16):
         raise ValueError(f"Unexpected model output shape: {radii.shape}")
-    print(f"PASS: {len(meshes)} metadata/OBJ pairs and 16x16 inference")
+    print(f"PASS: {len(records)} metadata/OBJ pairs and 16x16 inference")
 
 
 if __name__ == "__main__":
